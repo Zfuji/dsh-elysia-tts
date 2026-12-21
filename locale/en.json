@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Elysia voice reading",
+    "description": "Reads completed assistant turns aloud in a locally hosted GPT-SoVITS voice, with optional automatic playback, a pink whale button at the lower right, right-click reading of selected text, and plain-text file reading. The control panel switches reference audio, style, voice model, speed, volume and auto-read; Ctrl+Shift+R reads the selection or stops when nothing is selected (panel labels are Chinese). You supply GPT-SoVITS, ffplay, model weights, reference audio and lib/presets.json; none are bundled. Selected or uploaded text and replies queued for automatic reading go to the configured TTS endpoint (default 127.0.0.1:9880). Disabling removes the controls and routes and stops plugin-owned playback and engine processes."
+  }
+}

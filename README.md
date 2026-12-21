@@ -14,7 +14,7 @@
 
 ## 安装
 
-在 DSH 的 profile（`%DSH_HOME%\profiles\<名字>\package.json`）里加依赖并把它加进 bundle 列表：
+需要 DSH `^0.3.0-rc.4` 与 Node.js 22 或更高版本；兼容范围声明在 `package.json` 的 `engines.dsh`。在 DSH 的 profile（`%DSH_HOME%\profiles\<名字>\package.json`）里加依赖并把它加进 bundle 列表：
 
 ```jsonc
 {
@@ -59,11 +59,11 @@
 面板里点「选择文件…」，选一个纯文本文件（txt / md / json / csv / log / srt / vtt / yaml / html），插件会：
 
 1. 在浏览器里读出文字（上限 4MB），交给宿主；
-2. 宿主机清理后按句子切成约 600 字一块（eadChunkChars），逐块排队朗读；
+2. 宿主机清理后按句子切成约 600 字一块（`readChunkChars`），逐块排队朗读；
 3. 面板「现在」显示 读文件 3/12，读完显示「读完「文件名」」；
 4. 「停止」会清掉整个任务。
 
-单次最多读 eadMaxChars（默认 20000 字，约 25 分钟合成时间），超出会截断并在提示里标出。读文件的任务**不参与**自动朗读的「队列满丢最早」，所以不会念到一半被新回复挤掉。
+单次最多读 `readMaxChars`（默认 20000 字，约 25 分钟合成时间），超出会截断并在提示里标出。读文件的任务**不参与**自动朗读的「队列满丢最早」，所以不会念到一半被新回复挤掉。
 
 > Word / PDF 暂不支持：请先另存为 .txt 或复制成文本。原因是浏览器侧无法可靠抽文本，而宿主不想为此引入解析依赖。
 
@@ -201,7 +201,7 @@ CPU 推理比播放慢，实测 **RTF（合成耗时 / 音频时长）≈ 1.6–
 npm ci                                   # 只装 oxlint / prettier
 cp lib/presets.example.json lib/presets.json   # 填自己的参考音与台词
 
-npm test          # helpers + integration，共 20 个用例
+npm test          # helpers + integration（含清单、元数据、图标与发布白名单回归）
 npm run lint      # oxlint，要求 0 warning
 npm run format:check
 ```
@@ -228,4 +228,3 @@ npm run format:check
 ## 许可
 
 MIT（插件本体，见 [LICENSE](LICENSE)）。模型、参考音与音色素材不随仓库分发，请自行准备并确认你有权使用；角色音色仅限个人使用，别商用、别二次传播。第三方组件的许可各自独立，详见 [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)。
-

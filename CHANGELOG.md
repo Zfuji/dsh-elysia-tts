@@ -4,11 +4,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **DSH 插件清单**：按 DSH 0.3.0-rc.4 补 `engines.dsh`、`dsh.manifestVersion`、`./icon`、`./locale/*.json` 导出及 `files` 白名单；新增原创声波气泡图标与中英文标题、说明
+- **发布隐私**：`files` 改为逐个列出运行时文件，`npm pack` 不再顺带打进本机私有的 `lib/presets.json`
+- **卸载清理**：清除尚未触发的预热定时器，中止在飞的朗读并停止播放器与插件拉起的引擎；关闭父进程日志句柄并为子进程 `error` 事件兜底
+- 修复 README、英文 README 与 CHANGELOG 中误写成回车控制字符的 `readMaxChars` / `readChunkChars`
+- 补充清单、元数据、图标、发布白名单回归测试并同步锁文件版本
+
 ## [0.11.0] - 2026-10-28
 
 ### Added
 
-- **读文件**：面板选一个纯文本文件（txt/md/json/csv/log/srt/vtt/yaml/html），宿主切块排队朗读；/status 暴露进度，停止 清空任务；单次上限 eadMaxChars（默认 20000 字），单块 eadChunkChars（默认 600）
+- **读文件**：面板选一个纯文本文件（txt/md/json/csv/log/srt/vtt/yaml/html），宿主切块排队朗读；/status 暴露进度，停止 清空任务；单次上限 `readMaxChars`（默认 20000 字），单块 `readChunkChars`（默认 600）
 - POST /elysia-tts/read 接口；切块() 纯函数与对应单测
 - README 中英文补「读文件」章节，控制台截图更新
 

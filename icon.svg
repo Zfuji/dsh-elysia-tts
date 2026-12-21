@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>爱莉希雅朗读</title>
+  <path d="M12 6.5H24A5.5 5.5 0 0 1 29.5 12V17.5A5.5 5.5 0 0 1 24 23H16L10.5 28.25A0.9 0.9 0 0 1 9 27.6V22.55A5.5 5.5 0 0 1 6.5 17.5V12A5.5 5.5 0 0 1 12 6.5Z" fill="url(#elysia-tts-bubble)" />
+  <path d="M13 15.75V18.25M18 13.25V20.75M23 15.25V18.75" stroke="#FFF8FB" stroke-width="2.4" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="elysia-tts-bubble" x1="8" y1="8" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F695BB" />
+      <stop offset="1" stop-color="#D45C9A" />
+    </linearGradient>
+  </defs>
+</svg>

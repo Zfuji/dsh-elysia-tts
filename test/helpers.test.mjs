@@ -220,6 +220,9 @@ test('切块：短文本只出一块', () => {
 test('仓库文件不带 UTF-8 BOM（BOM 会让 DSH 的 JSON.parse 直接失败）', () => {
   const files = [
     'package.json',
+    'locale/en.json',
+    'locale/zh.json',
+    'icon.svg',
     'lib/index.js',
     'lib/client.js',
     'lib/tts.js',
@@ -234,5 +237,90 @@ test('仓库文件不带 UTF-8 BOM（BOM 会让 DSH 的 JSON.parse 直接失败�
     const buf = readFileSync(new URL(`../${file}`, import.meta.url))
     const hasBom = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf
     assert.ok(!hasBom, `${file} 带 UTF-8 BOM`)
+  }
+})
+
+test('README 与 CHANGELOG 不含孤立回车控制字符', () => {
+  for (const file of ['README.md', 'README.en.md', 'CHANGELOG.md']) {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+    const at = [...text].findIndex((ch) => {
+      const code = ch.charCodeAt(0)
+      return code < 32 && code !== 9 && code !== 10 && code !== 13
+    })
+    const strayCr = text.search(/\r(?!\n)/)
+    assert.equal(at, -1, `${file} 含非法控制字符`)
+    assert.equal(strayCr, -1, `${file} 含孤立回车字符`)
+  }
+})
+
+const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+
+test('插件清单：DSH 版本范围、清单版本、导出与锁文件一致', () => {
+  assert.equal(manifest.name, 'dsh-elysia-tts')
+  assert.equal(manifest.type, 'module')
+  assert.equal(manifest.dsh.manifestVersion, 1)
+  assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
+  assert.equal(manifest.dsh.client.platform, 'web')
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.4')
+  for (const [key, target] of Object.entries(manifest.exports)) {
+    if (target.includes('*')) {
+      const [prefix, suffix] = target.replace(/^\.\//, '').split('*')
+      assert.ok(
+        manifest.files.some((file) => file.startsWith(prefix) && file.endsWith(suffix)),
+        `通配导出 ${key} 没有对应的发布文件：${target}`
+      )
+      continue
+    }
+    assert.ok(existsSync(new URL(`../${target}`, import.meta.url)), `导出 ${key} 指向的文件不存在：${target}`)
+  }
+  for (const file of manifest.files) {
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `files 列出的文件不存在：${file}`)
+  }
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'))
+  assert.equal(lock.version, manifest.version)
+  assert.equal(lock.packages[''].version, manifest.version)
+  assert.equal(lock.packages[''].engines.dsh, manifest.engines.dsh)
+})
+
+test('插件展示元数据：中英文标题与说明完整', () => {
+  for (const lang of ['zh', 'en']) {
+    const locale = JSON.parse(readFileSync(new URL(`../locale/${lang}.json`, import.meta.url), 'utf8'))
+    assert.equal(typeof locale.meta.title, 'string', `${lang} 缺 meta.title`)
+    assert.equal(typeof locale.meta.description, 'string', `${lang} 缺 meta.description`)
+    assert.ok(locale.meta.title.trim().length >= 4, `${lang} 标题过短`)
+    assert.ok(locale.meta.description.trim().length >= 120, `${lang} 说明缺少使用方式或限制`)
+    assert.equal(locale.meta.description.trim(), locale.meta.description, `${lang} 说明有多余空白`)
+  }
+  const zh = JSON.parse(readFileSync(new URL('../locale/zh.json', import.meta.url), 'utf8'))
+  const en = JSON.parse(readFileSync(new URL('../locale/en.json', import.meta.url), 'utf8'))
+  assert.equal(zh.meta.title, '爱莉希雅朗读')
+  assert.equal(en.meta.title, 'Elysia voice reading')
+})
+
+test('插件图标：36×36 自包含 SVG，不引用外部资源或脚本', () => {
+  const icon = readFileSync(new URL('../icon.svg', import.meta.url), 'utf8')
+  assert.ok(Buffer.byteLength(icon) <= 256 * 1024, '图标超过 256 KiB')
+  assert.match(icon, /<svg[^>]*\bwidth="36"[^>]*\bheight="36"[^>]*\bviewBox="0 0 36 36"/)
+  assert.match(icon, /<title>爱莉希雅朗读<\/title>|<desc>/)
+  assert.doesNotMatch(icon, /<(?:script|style|image|foreignObject|text|animate|set)\b/i)
+  assert.doesNotMatch(icon, /\bon[a-z]+\s*=/i)
+  assert.doesNotMatch(icon, /\b(?:href|src)\s*=/i)
+})
+
+test('发布白名单：包含运行与展示资源，不包含私有预设或个人配置', () => {
+  assert.ok(!manifest.files.includes('lib'), '不要把整个 lib 目录交给 npm，本机私有的 presets.json 会被打进包')
+  assert.ok(!manifest.files.some((file) => /presets(?!\.example)\.json$/i.test(file)))
+  assert.ok(!manifest.files.some((file) => /(?:^|\/)(?:presets\.json|elysia-tts\.json|node_modules|test)(?:\/|$)/.test(file)))
+  for (const file of [
+    'lib/index.js',
+    'lib/client.js',
+    'lib/presets.example.json',
+    'cordis.patch.yml',
+    'locale/en.json',
+    'locale/zh.json',
+    'icon.svg',
+    'docs/panel.png'
+  ]) {
+    assert.ok(manifest.files.includes(file), `发布白名单缺少 ${file}`)
   }
 })

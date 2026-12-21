@@ -1,6 +1,6 @@
 {
   "name": "dsh-elysia-tts",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "爱莉希雅音色朗读：把 DSH 里说完的每一轮回复，用本地 GPT-SoVITS 流式念出来；选中文字右键即可朗读，8 档语气 + 情绪参考音 + 静音裁剪；支持选中文字/文件朗读",
   "license": "MIT",
   "repository": {
@@ -13,10 +13,14 @@
   },
   "keywords": [
     "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
     "tts",
     "gpt-sovits",
     "voice-cloning",
-    "text-to-speech"
+    "text-to-speech",
+    "local-first"
   ],
   "type": "module",
   "main": "lib/index.js",
@@ -24,11 +28,24 @@
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
-    "lib",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/player.js",
+    "lib/routes.js",
+    "lib/scanner.js",
+    "lib/text.js",
+    "lib/tts.js",
+    "lib/presets.example.json",
     "cordis.patch.yml",
+    "locale/en.json",
+    "locale/zh.json",
+    "icon.svg",
+    "docs/panel.png",
     "README.md",
     "README.en.md",
     "ACKNOWLEDGMENTS.md",
@@ -36,7 +53,8 @@
     "CONTRIBUTING.md"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.4"
   },
   "scripts": {
     "test": "node --test --test-concurrency=1 test/helpers.test.mjs test/integration.test.mjs",
@@ -45,6 +63,7 @@
     "format:check": "prettier --check ."
   },
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

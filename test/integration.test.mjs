@@ -1,4 +1,4 @@
-// 集成测试：用假 fetch + `process.execPath` 当播放器，覆盖
+// 集成测试：用假 fetch + 系统静默播放器，覆盖
 // 短回复整段 / 长回复流式 / 失败重试 / 同源鉴权 / 音量 / 新配置字段。
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -19,6 +19,7 @@ writeFileSync(
 )
 
 const requests = []
+let probes = 0
 let failNextTTS = false
 let failStreaming = false
 const wav = Buffer.alloc(4000, 1)
@@ -26,7 +27,10 @@ const pcm = Buffer.alloc(6400, 0)
 
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url)
-  if (u.endsWith('/docs')) return { ok: true, status: 200, text: async () => '' }
+  if (u.endsWith('/docs')) {
+    probes++
+    return { ok: true, status: 200, text: async () => '' }
+  }
   if (u.includes('/set_') || u.includes('/control')) return { ok: true, status: 200, text: async () => 'ok' }
   if (u.endsWith('/tts')) {
     const body = JSON.parse(init.body)
@@ -266,4 +270,30 @@ test('读文件：非 POST 被拒，空文本 400', async () => {
   assert.equal(get.code, 405)
   const empty = await call('/elysia-tts/read', { method: 'POST', body: { name: 'a.txt', text: '   ' } })
   assert.equal(empty.code, 400)
+})
+
+test('卸载：取消尚未触发的预热定时器，不留晚到的探活', async () => {
+  const before = probes
+  const localRoutes = new Map()
+  const disposers = []
+  apply({
+    effect: (fn) => {
+      const dispose = fn()
+      if (typeof dispose === 'function') disposers.push(dispose)
+      return dispose
+    },
+    interval: () => () => {},
+    webServer: {
+      register: (def) => {
+        localRoutes.set(def.path, def.handler)
+        return () => localRoutes.delete(def.path)
+      }
+    },
+    sessions: { list: () => [] }
+  })
+  assert.ok(localRoutes.has('/elysia-tts/status'), '卸载前路由应已注册')
+  for (const dispose of disposers.reverse()) dispose()
+  assert.equal(localRoutes.size, 0, '卸载后路由应全部移除')
+  await new Promise((resolve) => setTimeout(resolve, 3200))
+  assert.equal(probes, before, '预热定时器已在 3 秒前取消，不应再探活')
 })

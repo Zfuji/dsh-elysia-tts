@@ -11,7 +11,7 @@ cd dsh-elysia-tts
 npm ci                                   # 只装 oxlint / prettier
 cp lib/presets.example.json lib/presets.json   # 然后填你自己的参考音与台词
 
-npm test                                 # helpers + integration，20 个用例
+npm test                                 # helpers + integration（含清单、元数据、图标与发布白名单回归）
 npm run lint                             # oxlint，要求 0 warning
 npm run format:check                     # prettier
 ```

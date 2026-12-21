@@ -18,8 +18,9 @@ text-bearing assistant message of each completed turn → synthesize → play th
 
 ## Install
 
-Add the package to a DSH profile (`%DSH_HOME%\profiles\<name>\package.json`) and include it in the
-bundle list:
+Requires DSH `^0.3.0-rc.4` and Node.js 22 or newer; the supported range is declared in
+`package.json` under `engines.dsh`. Add the package to a DSH profile
+(`%DSH_HOME%\profiles\<name>\package.json`) and include it in the bundle list:
 
 ```jsonc
 {
@@ -99,10 +100,10 @@ the per-turn character budget (capped at 2000 chars).
 
 Click **选择文件… (choose file)** in the panel and pick a plain-text file (txt / md / json / csv / log /
 srt / vtt / yaml / html). The client reads it in the browser (4 MB cap), the host cleans it, splits it
-into ~600-character chunks (eadChunkChars) and queues them one by one. The panel shows
+into ~600-character chunks (`readChunkChars`) and queues them one by one. The panel shows
 读文件 3/12 while it plays, and **停止** clears the whole job.
 
-One job is capped at eadMaxChars (default 20 000 characters ≈ 25 minutes of synthesis); anything
+One job is capped at `readMaxChars` (default 20 000 characters ≈ 25 minutes of synthesis); anything
 beyond is truncated and flagged in the toast. File-reading chunks are **not** subject to the
 “drop the oldest when the queue is full” rule, so a new reply cannot evict them mid-file.
 
@@ -163,7 +164,7 @@ fast; per-segment loudness variation is only ~1 dB, so no normalization is appli
 ```bash
 npm ci
 cp lib/presets.example.json lib/presets.json
-npm test           # 20 cases: helpers + integration
+npm test           # helpers + integration, including manifest, metadata, icon and package-allowlist checks
 npm run lint       # oxlint, 0 warnings required
 npm run format:check
 ```
