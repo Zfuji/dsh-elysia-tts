@@ -22,13 +22,16 @@ npm run format:check                     # prettier
 
 | 文件 | 职责 |
 |---|---|
-| `lib/index.js` | 配置、引擎生命周期、队列、模块接线（入口） |
+| `lib/config.js` | 配置 schema：默认值、取值范围、哪些改动重装权重、哪些进缓存键 |
+| `lib/index.js` | 引擎生命周期、队列、模块接线（入口） |
 | `lib/text.js` | 纯文本：清理、切句、预算裁剪、静音裁剪（**最容易加测试**） |
 | `lib/scanner.js` | 会话事件扫描，决定「哪一轮、哪条消息」该念 |
-| `lib/player.js` | ffplay 进程（整段 wav / raw PCM 管道），音量、EPIPE 兜底 |
-| `lib/tts.js` | 三条朗读策略（整段 / 流式 / 逐句）+ 参数 + 缓存 + 重试 |
-| `lib/routes.js` | 本机 HTTP 接口，含同源校验 |
-| `lib/client.js` | 网页半边：🐳 控制台、右键菜单、快捷键 |
+| `lib/player.js` | 播放输出：浏览器 Web Audio 通道（经 SSE 推 PCM）+ ffplay 回退，音量、EPIPE 兜底 |
+| `lib/hub.js` | SSE 推送中心：状态快照广播、浏览器播放通道（play/chunk/end/stop + played 回执） |
+| `lib/tts.js` | 三条朗读策略（整段 / 流式 / 逐句）+ 参数 + 磁盘缓存 + 重试 |
+| `lib/audiocache.js` | 磁盘音频缓存：sha256 文件名、容量 LRU、重启可复用 |
+| `lib/routes.js` | 本机 HTTP 接口（含 `/events`、`/played`、同源校验） |
+| `lib/client.js` | 网页半边：🐳 控制台、右键菜单、快捷键、AudioContext 播放器与 EventSource |
 
 ## 改动的边界
 

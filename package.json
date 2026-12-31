@@ -1,6 +1,6 @@
 {
   "name": "dsh-elysia-tts",
-  "version": "0.11.1",
+  "version": "0.11.4",
   "description": "爱莉希雅音色朗读：把 DSH 里说完的每一轮回复，用本地 GPT-SoVITS 流式念出来；选中文字右键即可朗读，8 档语气 + 情绪参考音 + 静音裁剪；支持选中文字/文件朗读",
   "license": "MIT",
   "repository": {
@@ -35,6 +35,9 @@
   "files": [
     "lib/index.js",
     "lib/client.js",
+    "lib/audiocache.js",
+    "lib/config.js",
+    "lib/hub.js",
     "lib/player.js",
     "lib/routes.js",
     "lib/scanner.js",
