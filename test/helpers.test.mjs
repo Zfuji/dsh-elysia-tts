@@ -415,7 +415,7 @@ test('插件清单：DSH 版本范围、清单版本、导出与锁文件一致'
   assert.equal(manifest.dsh.manifestVersion, 1)
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
-  assert.equal(manifest.engines.dsh, '^0.3.0-rc.4')
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.4 || ^0.4.0-rc.2')
   for (const [key, target] of Object.entries(manifest.exports)) {
     if (target.includes('*')) {
       const [prefix, suffix] = target.replace(/^\.\//, '').split('*')
