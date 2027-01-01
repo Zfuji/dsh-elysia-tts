@@ -14,7 +14,7 @@
 
 ## 安装
 
-需要 DSH `^0.3.0-rc.4` 或 `^0.4.0-rc.2` 与 Node.js 22 或更高版本；兼容范围声明在 `package.json` 的 `engines.dsh` 中。在 DSH 的 profile（`%DSH_HOME%\profiles\<名字>\package.json`）里添加依赖，并把插件加入 bundle 列表：
+需要 DSH `^0.4.0-rc.2` 与 Node.js 22 或更高版本；兼容范围声明在 `package.json` 的 `engines.dsh` 中。在 DSH 的 profile（`%DSH_HOME%\profiles\<名字>\package.json`）里添加依赖，并把插件加入 bundle 列表：
 
 ```jsonc
 {

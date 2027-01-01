@@ -14,7 +14,7 @@ A DeepSeek Harness (DSH) plugin that reads completed assistant turns aloud with 
 
 ## Install
 
-Requires DSH `^0.3.0-rc.4` or `^0.4.0-rc.2` and Node.js 22 or newer; the supported range is declared in `package.json` under `engines.dsh`. Add the package to a DSH profile (`%DSH_HOME%\profiles\<name>\package.json`) and include it in the bundle list:
+Requires DSH `^0.4.0-rc.2` and Node.js 22 or newer; the supported range is declared in `package.json` under `engines.dsh`. Add the package to a DSH profile (`%DSH_HOME%\profiles\<name>\package.json`) and include it in the bundle list:
 
 ```jsonc
 {
